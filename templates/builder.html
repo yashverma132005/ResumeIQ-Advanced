@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATS Resume Builder — ResumeIQ</title>
+<meta name="description" content="Build an ATS-friendly resume with structured inputs. Export a clean, professional resume in PDF format.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="/" class="nav-logo">Resume<span>IQ</span></a>
+  <button class="nav-hamburger" id="navToggle" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="nav-links" id="navLinks">
+    <a href="/" class="nav-link">Home</a>
+    <a href="/#about" class="nav-link">About</a>
+    <a href="/#analyzeForm" class="nav-link">Resume Analyzer</a>
+    <a href="/builder" class="nav-link nav-link-active">Resume Builder</a>
+  </div>
+</nav>
+
+<div class="builder-layout">
+
+  <!-- ===== LEFT: FORM PANEL ===== -->
+  <div class="builder-form-panel">
+
+    <div class="builder-header anim-fade-up">
+      <h1 class="builder-title">Build your <em>ATS-ready</em> resume</h1>
+      <p class="builder-sub">Fill in each section below. Your resume preview updates live.</p>
+    </div>
+
+    <!-- PERSONAL INFO -->
+    <div class="builder-section anim-fade-up" style="animation-delay:0.1s">
+      <h3 class="builder-section-title">
+        <span class="builder-section-num">01</span> Personal Information
+      </h3>
+      <div class="builder-grid-2">
+        <input type="text" id="b-name" class="b-input" placeholder="Full Name" />
+        <input type="email" id="b-email" class="b-input" placeholder="Email Address" />
+        <input type="tel" id="b-phone" class="b-input" placeholder="Phone Number" />
+        <input type="url" id="b-linkedin" class="b-input" placeholder="LinkedIn URL" />
+        <input type="url" id="b-github" class="b-input" placeholder="GitHub URL" />
+        <input type="url" id="b-portfolio" class="b-input" placeholder="Portfolio URL (optional)" />
+      </div>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="builder-section anim-fade-up" style="animation-delay:0.15s">
+      <h3 class="builder-section-title">
+        <span class="builder-section-num">02</span> Professional Summary
+      </h3>
+      <textarea id="b-summary" class="b-textarea" rows="3" placeholder="2-3 lines summarizing who you are, your key skills, and what you're looking for..."></textarea>
+    </div>
+
+    <!-- EDUCATION -->
+    <div class="builder-section anim-fade-up" style="animation-delay:0.2s">
+      <h3 class="builder-section-title">
+        <span class="builder-section-num">03</span> Education
+      </h3>
+      <div id="edu-list" class="builder-entries"></div>
+      <button type="button" class="btn-add-entry" onclick="addEducation()">+ Add Education</button>
+    </div>
+
+    <!-- EXPERIENCE -->
+    <div class="builder-section anim-fade-up" style="animation-delay:0.25s">
+      <h3 class="builder-section-title">
+        <span class="builder-section-num">04</span> Experience / Internships
+      </h3>
+      <div id="exp-list" class="builder-entries"></div>
+      <button type="button" class="btn-add-entry" onclick="addExperience()">+ Add Experience</button>
+    </div>
+
+    <!-- PROJECTS -->
+    <div class="builder-section anim-fade-up" style="animation-delay:0.3s">
+      <h3 class="builder-section-title">
+        <span class="builder-section-num">05</span> Projects
+      </h3>
+      <div id="proj-list" class="builder-entries"></div>
+      <button type="button" class="btn-add-entry" onclick="addProject()">+ Add Project</button>
+    </div>
+
+    <!-- SKILLS -->
+    <div class="builder-section anim-fade-up" style="animation-delay:0.35s">
+      <h3 class="builder-section-title">
+        <span class="builder-section-num">06</span> Skills
+      </h3>
+      <div class="builder-grid-2">
+        <input type="text" id="b-skills-languages" class="b-input" placeholder="Languages: Python, JavaScript, Java..." />
+        <input type="text" id="b-skills-frameworks" class="b-input" placeholder="Frameworks: React, Django, Flask..." />
+        <input type="text" id="b-skills-tools" class="b-input" placeholder="Tools: Git, Docker, VS Code..." />
+        <input type="text" id="b-skills-databases" class="b-input" placeholder="Databases: PostgreSQL, MongoDB..." />
+      </div>
+    </div>
+
+    <!-- CERTIFICATIONS -->
+    <div class="builder-section anim-fade-up" style="animation-delay:0.4s">
+      <h3 class="builder-section-title">
+        <span class="builder-section-num">07</span> Certifications
+      </h3>
+      <div id="cert-list" class="builder-entries"></div>
+      <button type="button" class="btn-add-entry" onclick="addCertification()">+ Add Certification</button>
+    </div>
+
+    <!-- MAKE RESUME BUTTON (bottom of form on mobile, toolbar on desktop) -->
+    <button type="button" class="btn-make-resume" onclick="makeResume()">✦ Make Resume</button>
+
+  </div>
+
+  <!-- ===== RIGHT: PREVIEW PANEL ===== -->
+  <div class="builder-preview-panel">
+    <div class="preview-toolbar">
+      <span class="preview-label">Live Preview</span>
+    </div>
+
+    <div class="preview-paper" id="resumePreview">
+      <div class="prev-placeholder" id="prevPlaceholder">
+        <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        <p>Start filling in the form to see your resume here</p>
+      </div>
+
+      <!-- Generated content goes here -->
+      <div id="prevContent" class="prev-content" style="display:none">
+        <div class="prev-name" id="prevName"></div>
+        <div class="prev-contact" id="prevContact"></div>
+        <hr class="prev-hr">
+
+        <div id="prevSummaryBlock" style="display:none">
+          <div class="prev-section-heading">PROFESSIONAL SUMMARY</div>
+          <p class="prev-text" id="prevSummary"></p>
+        </div>
+
+        <div id="prevEduBlock" style="display:none">
+          <div class="prev-section-heading">EDUCATION</div>
+          <div id="prevEdu"></div>
+        </div>
+
+        <div id="prevExpBlock" style="display:none">
+          <div class="prev-section-heading">EXPERIENCE</div>
+          <div id="prevExp"></div>
+        </div>
+
+        <div id="prevProjBlock" style="display:none">
+          <div class="prev-section-heading">PROJECTS</div>
+          <div id="prevProj"></div>
+        </div>
+
+        <div id="prevSkillsBlock" style="display:none">
+          <div class="prev-section-heading">SKILLS</div>
+          <div id="prevSkills"></div>
+        </div>
+
+        <div id="prevCertBlock" style="display:none">
+          <div class="prev-section-heading">CERTIFICATIONS</div>
+          <div id="prevCert"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- RESUME PREVIEW OVERLAY -->
+<div class="resume-overlay" id="resumeOverlay" style="display:none">
+  <div class="resume-overlay-backdrop" onclick="closeOverlay()"></div>
+  <div class="resume-overlay-content">
+    <button class="overlay-close" onclick="closeOverlay()">&times;</button>
+    <h2 class="overlay-title">Your resume is ready! 🎉</h2>
+    <p class="overlay-sub">Preview your ATS-friendly resume below and download in your preferred format.</p>
+    <div class="overlay-preview" id="overlayPreview"></div>
+    <div class="overlay-actions">
+      <button class="btn-download btn-download-pdf" onclick="downloadPDF()">🖨 Save as PDF</button>
+      <button class="btn-download btn-download-docx" onclick="downloadDOCX()">↓ Download DOCX</button>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <p>ResumeIQ &nbsp;·&nbsp; Built for B.Tech students &nbsp;·&nbsp; <a href="/guide">Resume Guide</a></p>
+</footer>
+
+
+
+<script>
+// Hamburger menu toggle
+const navToggle = document.getElementById("navToggle");
+const navLinksEl = document.getElementById("navLinks");
+if (navToggle) {
+  navToggle.onclick = () => {
+    navToggle.classList.toggle("active");
+    navLinksEl.classList.toggle("open");
+  };
+}
+
+// ─── Dynamic Entry Templates ────────────────────────
+
+let eduCount = 0, expCount = 0, projCount = 0, certCount = 0;
+
+function addEducation() {
+  eduCount++;
+  const html = `
+    <div class="entry-card" id="edu-${eduCount}">
+      <button type="button" class="entry-remove" onclick="removeEntry('edu-${eduCount}')">&times;</button>
+      <div class="builder-grid-2">
+        <input type="text" class="b-input b-live" placeholder="Degree (e.g., B.Tech in CSE)" data-field="edu-degree" />
+        <input type="text" class="b-input b-live" placeholder="Institution Name" data-field="edu-institution" />
+        <input type="text" class="b-input b-live" placeholder="Year (e.g., 2021-2025)" data-field="edu-year" />
+        <input type="text" class="b-input b-live" placeholder="CGPA / Percentage" data-field="edu-gpa" />
+      </div>
+      <input type="text" class="b-input b-live" placeholder="Relevant Coursework (optional)" data-field="edu-courses" style="margin-top:0.5rem" />
+    </div>`;
+  document.getElementById('edu-list').insertAdjacentHTML('beforeend', html);
+  bindLiveUpdate();
+}
+
+function addExperience() {
+  expCount++;
+  const html = `
+    <div class="entry-card" id="exp-${expCount}">
+      <button type="button" class="entry-remove" onclick="removeEntry('exp-${expCount}')">&times;</button>
+      <div class="builder-grid-2">
+        <input type="text" class="b-input b-live" placeholder="Job Title / Role" data-field="exp-title" />
+        <input type="text" class="b-input b-live" placeholder="Company / Organization" data-field="exp-company" />
+        <input type="text" class="b-input b-live" placeholder="Duration (e.g., Jun 2024 - Aug 2024)" data-field="exp-dates" />
+        <input type="text" class="b-input b-live" placeholder="Location" data-field="exp-location" />
+      </div>
+      <textarea class="b-textarea b-live" rows="3" placeholder="Key responsibilities and achievements (one per line)..." data-field="exp-bullets"></textarea>
+    </div>`;
+  document.getElementById('exp-list').insertAdjacentHTML('beforeend', html);
+  bindLiveUpdate();
+}
+
+function addProject() {
+  projCount++;
+  const html = `
+    <div class="entry-card" id="proj-${projCount}">
+      <button type="button" class="entry-remove" onclick="removeEntry('proj-${projCount}')">&times;</button>
+      <div class="builder-grid-2">
+        <input type="text" class="b-input b-live" placeholder="Project Name" data-field="proj-name" />
+        <input type="text" class="b-input b-live" placeholder="Tech Stack (e.g., React, Node.js, MongoDB)" data-field="proj-tech" />
+      </div>
+      <div class="builder-grid-2" style="margin-top:0.5rem">
+        <input type="url" class="b-input b-live" placeholder="GitHub Link" data-field="proj-github" />
+        <input type="url" class="b-input b-live" placeholder="Live Demo Link" data-field="proj-live" />
+      </div>
+      <textarea class="b-textarea b-live" rows="3" placeholder="Describe what you built and the impact (one bullet per line)..." data-field="proj-bullets"></textarea>
+    </div>`;
+  document.getElementById('proj-list').insertAdjacentHTML('beforeend', html);
+  bindLiveUpdate();
+}
+
+function addCertification() {
+  certCount++;
+  const html = `
+    <div class="entry-card" id="cert-${certCount}">
+      <button type="button" class="entry-remove" onclick="removeEntry('cert-${certCount}')">&times;</button>
+      <div class="builder-grid-2">
+        <input type="text" class="b-input b-live" placeholder="Certification Name" data-field="cert-name" />
+        <input type="text" class="b-input b-live" placeholder="Issuing Organization" data-field="cert-issuer" />
+      </div>
+    </div>`;
+  document.getElementById('cert-list').insertAdjacentHTML('beforeend', html);
+  bindLiveUpdate();
+}
+
+function removeEntry(id) {
+  document.getElementById(id).remove();
+  updatePreview();
+}
+
+// ─── Live Preview ────────────────────────────────────
+
+function bindLiveUpdate() {
+  document.querySelectorAll('.b-live, .b-input, .b-textarea').forEach(el => {
+    el.removeEventListener('input', updatePreview);
+    el.addEventListener('input', updatePreview);
+  });
+}
+
+function updatePreview() {
+  const name = document.getElementById('b-name').value.trim();
+  const email = document.getElementById('b-email').value.trim();
+  const phone = document.getElementById('b-phone').value.trim();
+  const linkedin = document.getElementById('b-linkedin').value.trim();
+  const github = document.getElementById('b-github').value.trim();
+  const portfolio = document.getElementById('b-portfolio').value.trim();
+  const summary = document.getElementById('b-summary').value.trim();
+
+  const hasAny = name || email || summary;
+
+  document.getElementById('prevPlaceholder').style.display = hasAny ? 'none' : '';
+  document.getElementById('prevContent').style.display = hasAny ? '' : 'none';
+
+  // Name
+  document.getElementById('prevName').textContent = name || 'Your Name';
+
+  // Contact line
+  const contactParts = [email, phone, linkedin, github, portfolio].filter(Boolean);
+  document.getElementById('prevContact').textContent = contactParts.join('  ·  ');
+
+  // Summary
+  const summaryBlock = document.getElementById('prevSummaryBlock');
+  if (summary) {
+    summaryBlock.style.display = '';
+    document.getElementById('prevSummary').textContent = summary;
+  } else {
+    summaryBlock.style.display = 'none';
+  }
+
+  // Education
+  renderEntries('edu-list', 'prevEdu', 'prevEduBlock', (card) => {
+    const degree = card.querySelector('[data-field="edu-degree"]')?.value || '';
+    const inst = card.querySelector('[data-field="edu-institution"]')?.value || '';
+    const year = card.querySelector('[data-field="edu-year"]')?.value || '';
+    const gpa = card.querySelector('[data-field="edu-gpa"]')?.value || '';
+    const courses = card.querySelector('[data-field="edu-courses"]')?.value || '';
+    if (!degree && !inst) return '';
+    let html = `<div class="prev-entry"><div class="prev-entry-row"><strong>${degree}</strong><span>${year}</span></div>`;
+    html += `<div class="prev-entry-sub">${inst}${gpa ? ' · ' + gpa : ''}</div>`;
+    if (courses) html += `<div class="prev-entry-detail">Relevant Coursework: ${courses}</div>`;
+    html += '</div>';
+    return html;
+  });
+
+  // Experience
+  renderEntries('exp-list', 'prevExp', 'prevExpBlock', (card) => {
+    const title = card.querySelector('[data-field="exp-title"]')?.value || '';
+    const company = card.querySelector('[data-field="exp-company"]')?.value || '';
+    const dates = card.querySelector('[data-field="exp-dates"]')?.value || '';
+    const location = card.querySelector('[data-field="exp-location"]')?.value || '';
+    const bullets = card.querySelector('[data-field="exp-bullets"]')?.value || '';
+    if (!title && !company) return '';
+    let html = `<div class="prev-entry"><div class="prev-entry-row"><strong>${title}</strong><span>${dates}</span></div>`;
+    html += `<div class="prev-entry-sub">${company}${location ? ' · ' + location : ''}</div>`;
+    if (bullets) {
+      html += '<ul class="prev-bullets">';
+      bullets.split('\n').filter(b => b.trim()).forEach(b => { html += `<li>${b.trim()}</li>`; });
+      html += '</ul>';
+    }
+    html += '</div>';
+    return html;
+  });
+
+  // Projects
+  renderEntries('proj-list', 'prevProj', 'prevProjBlock', (card) => {
+    const name = card.querySelector('[data-field="proj-name"]')?.value || '';
+    const tech = card.querySelector('[data-field="proj-tech"]')?.value || '';
+    const gh = card.querySelector('[data-field="proj-github"]')?.value || '';
+    const live = card.querySelector('[data-field="proj-live"]')?.value || '';
+    const bullets = card.querySelector('[data-field="proj-bullets"]')?.value || '';
+    if (!name) return '';
+    let links = [gh ? 'GitHub' : '', live ? 'Live' : ''].filter(Boolean).join(' · ');
+    let html = `<div class="prev-entry"><div class="prev-entry-row"><strong>${name}</strong><span>${links}</span></div>`;
+    if (tech) html += `<div class="prev-entry-detail">${tech}</div>`;
+    if (bullets) {
+      html += '<ul class="prev-bullets">';
+      bullets.split('\n').filter(b => b.trim()).forEach(b => { html += `<li>${b.trim()}</li>`; });
+      html += '</ul>';
+    }
+    html += '</div>';
+    return html;
+  });
+
+  // Skills
+  const langs = document.getElementById('b-skills-languages').value.trim();
+  const fwks = document.getElementById('b-skills-frameworks').value.trim();
+  const tools = document.getElementById('b-skills-tools').value.trim();
+  const dbs = document.getElementById('b-skills-databases').value.trim();
+  const skillsBlock = document.getElementById('prevSkillsBlock');
+  if (langs || fwks || tools || dbs) {
+    skillsBlock.style.display = '';
+    let shtml = '';
+    if (langs) shtml += `<div class="prev-skill-row"><strong>Languages:</strong> ${langs}</div>`;
+    if (fwks) shtml += `<div class="prev-skill-row"><strong>Frameworks:</strong> ${fwks}</div>`;
+    if (tools) shtml += `<div class="prev-skill-row"><strong>Tools:</strong> ${tools}</div>`;
+    if (dbs) shtml += `<div class="prev-skill-row"><strong>Databases:</strong> ${dbs}</div>`;
+    document.getElementById('prevSkills').innerHTML = shtml;
+  } else {
+    skillsBlock.style.display = 'none';
+  }
+
+  // Certifications
+  renderEntries('cert-list', 'prevCert', 'prevCertBlock', (card) => {
+    const name = card.querySelector('[data-field="cert-name"]')?.value || '';
+    const issuer = card.querySelector('[data-field="cert-issuer"]')?.value || '';
+    if (!name) return '';
+    return `<div class="prev-entry"><div class="prev-entry-row"><strong>${name}</strong><span>${issuer}</span></div></div>`;
+  });
+}
+
+function renderEntries(listId, prevId, blockId, renderFn) {
+  const cards = document.getElementById(listId).querySelectorAll('.entry-card');
+  const block = document.getElementById(blockId);
+  if (cards.length === 0) { block.style.display = 'none'; return; }
+  let html = '';
+  cards.forEach(card => { html += renderFn(card); });
+  if (html) {
+    block.style.display = '';
+    document.getElementById(prevId).innerHTML = html;
+  } else {
+    block.style.display = 'none';
+  }
+}
+
+// ─── Build Resume HTML from form data ────────────────
+
+function buildResumeHTML() {
+  const name = document.getElementById('b-name').value.trim();
+  const email = document.getElementById('b-email').value.trim();
+  const phone = document.getElementById('b-phone').value.trim();
+  const linkedin = document.getElementById('b-linkedin').value.trim();
+  const github = document.getElementById('b-github').value.trim();
+  const portfolio = document.getElementById('b-portfolio').value.trim();
+  const summary = document.getElementById('b-summary').value.trim();
+
+  let h = '';
+
+  // Name
+  h += `<p style="font-family:Calibri,Arial,sans-serif;font-size:20pt;font-weight:bold;text-align:center;margin:0 0 2pt;color:#000000">${name}</p>`;
+
+  // Contact line
+  const contact = [email, phone, linkedin, github, portfolio].filter(Boolean);
+  if (contact.length) {
+    h += `<p style="font-family:Calibri,Arial,sans-serif;font-size:9pt;text-align:center;margin:0 0 6pt;color:#444444">${contact.join(' &nbsp;|&nbsp; ')}</p>`;
+  }
+
+  // Separator
+  h += `<hr style="border:none;border-top:2pt solid #000000;margin:4pt 0 8pt">`;
+
+  // Section heading helper
+  function sectionHead(title) {
+    return `<p style="font-family:Calibri,Arial,sans-serif;font-size:11pt;font-weight:bold;text-transform:uppercase;letter-spacing:1pt;border-bottom:1pt solid #cccccc;padding-bottom:1pt;margin:8pt 0 4pt;color:#000000">${title}</p>`;
+  }
+
+  // Summary
+  if (summary) {
+    h += sectionHead('Professional Summary');
+    h += `<p style="font-family:Calibri,Arial,sans-serif;font-size:10pt;margin:0 0 6pt;color:#333333;line-height:1.5">${summary}</p>`;
+  }
+
+  // Entry row helper using table for Word compat
+  function entryRow(left, right) {
+    return `<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0"><tr><td style="font-family:Calibri,Arial,sans-serif;font-size:10pt;font-weight:bold;color:#000000;padding:0">${left}</td><td style="font-family:Calibri,Arial,sans-serif;font-size:9pt;color:#666666;text-align:right;padding:0;white-space:nowrap">${right}</td></tr></table>`;
+  }
+
+  function entrySub(text) {
+    return `<p style="font-family:Calibri,Arial,sans-serif;font-size:9pt;color:#555555;margin:1pt 0 0">${text}</p>`;
+  }
+
+  function entryDetail(text) {
+    return `<p style="font-family:Calibri,Arial,sans-serif;font-size:8pt;color:#777777;margin:1pt 0 2pt">${text}</p>`;
+  }
+
+  function bulletList(text) {
+    if (!text) return '';
+    const items = text.split('\n').filter(b => b.trim());
+    if (!items.length) return '';
+    let ul = '<ul style="padding-left:14pt;margin:2pt 0 4pt 12pt">';
+    items.forEach(b => { ul += `<li style="font-family:Calibri,Arial,sans-serif;font-size:10pt;color:#333333;margin:0 0 1pt 0;padding:0">${b.trim()}</li>`; });
+    return ul + '</ul>';
+  }
+
+  // Education
+  const eduCards = document.getElementById('edu-list').querySelectorAll('.entry-card');
+  let eduH = '';
+  eduCards.forEach(card => {
+    const degree = card.querySelector('[data-field="edu-degree"]')?.value || '';
+    const inst = card.querySelector('[data-field="edu-institution"]')?.value || '';
+    const year = card.querySelector('[data-field="edu-year"]')?.value || '';
+    const gpa = card.querySelector('[data-field="edu-gpa"]')?.value || '';
+    const courses = card.querySelector('[data-field="edu-courses"]')?.value || '';
+    if (!degree && !inst) return;
+    eduH += `<div style="margin-bottom:4pt">`;
+    eduH += entryRow(degree, year);
+    eduH += entrySub(inst + (gpa ? ' &middot; ' + gpa : ''));
+    if (courses) eduH += entryDetail('Coursework: ' + courses);
+    eduH += `</div>`;
+  });
+  if (eduH) { h += sectionHead('Education') + eduH; }
+
+  // Experience
+  const expCards = document.getElementById('exp-list').querySelectorAll('.entry-card');
+  let expH = '';
+  expCards.forEach(card => {
+    const title = card.querySelector('[data-field="exp-title"]')?.value || '';
+    const company = card.querySelector('[data-field="exp-company"]')?.value || '';
+    const dates = card.querySelector('[data-field="exp-dates"]')?.value || '';
+    const location = card.querySelector('[data-field="exp-location"]')?.value || '';
+    const bullets = card.querySelector('[data-field="exp-bullets"]')?.value || '';
+    if (!title && !company) return;
+    expH += `<div style="margin-bottom:4pt">`;
+    expH += entryRow(title, dates);
+    expH += entrySub(company + (location ? ' &middot; ' + location : ''));
+    expH += bulletList(bullets);
+    expH += `</div>`;
+  });
+  if (expH) { h += sectionHead('Experience') + expH; }
+
+  // Projects
+  const projCards = document.getElementById('proj-list').querySelectorAll('.entry-card');
+  let projH = '';
+  projCards.forEach(card => {
+    const pname = card.querySelector('[data-field="proj-name"]')?.value || '';
+    const tech = card.querySelector('[data-field="proj-tech"]')?.value || '';
+    const bullets = card.querySelector('[data-field="proj-bullets"]')?.value || '';
+    if (!pname) return;
+    projH += `<div style="margin-bottom:4pt">`;
+    projH += `<p style="font-family:Calibri,Arial,sans-serif;font-size:10pt;font-weight:bold;color:#000000;margin:0">${pname}</p>`;
+    if (tech) projH += entryDetail(tech);
+    projH += bulletList(bullets);
+    projH += `</div>`;
+  });
+  if (projH) { h += sectionHead('Projects') + projH; }
+
+  // Skills
+  const langs = document.getElementById('b-skills-languages').value.trim();
+  const fwks = document.getElementById('b-skills-frameworks').value.trim();
+  const tools = document.getElementById('b-skills-tools').value.trim();
+  const dbs = document.getElementById('b-skills-databases').value.trim();
+  if (langs || fwks || tools || dbs) {
+    h += sectionHead('Skills');
+    if (langs) h += `<p style="font-family:Calibri,Arial,sans-serif;font-size:10pt;margin:0 0 2pt;color:#333333"><strong>Languages:</strong> ${langs}</p>`;
+    if (fwks) h += `<p style="font-family:Calibri,Arial,sans-serif;font-size:10pt;margin:0 0 2pt;color:#333333"><strong>Frameworks:</strong> ${fwks}</p>`;
+    if (tools) h += `<p style="font-family:Calibri,Arial,sans-serif;font-size:10pt;margin:0 0 2pt;color:#333333"><strong>Tools:</strong> ${tools}</p>`;
+    if (dbs) h += `<p style="font-family:Calibri,Arial,sans-serif;font-size:10pt;margin:0 0 2pt;color:#333333"><strong>Databases:</strong> ${dbs}</p>`;
+  }
+
+  // Certifications
+  const certCards = document.getElementById('cert-list').querySelectorAll('.entry-card');
+  let certH = '';
+  certCards.forEach(card => {
+    const cname = card.querySelector('[data-field="cert-name"]')?.value || '';
+    const issuer = card.querySelector('[data-field="cert-issuer"]')?.value || '';
+    if (!cname) return;
+    certH += entryRow(cname, issuer);
+  });
+  if (certH) { h += sectionHead('Certifications') + certH; }
+
+  return h;
+}
+
+function makeResume() {
+  const name = document.getElementById('b-name').value.trim();
+  if (!name) {
+    alert('Please fill in at least your name to generate a resume!');
+    return;
+  }
+  document.getElementById('overlayPreview').innerHTML = buildResumeHTML();
+  document.getElementById('resumeOverlay').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+
+function closeOverlay() {
+  document.getElementById('resumeOverlay').style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+function downloadPDF() {
+  const name = document.getElementById('b-name').value.trim() || 'Resume';
+  const resumeHTML = buildResumeHTML();
+
+  // Open a clean popup window with ONLY the resume content.
+  // This completely bypasses html2canvas bugs (scroll offsets, blank captures, z-index issues)
+  // by using the browser's own native print-to-PDF engine — the same approach used by
+  // LinkedIn, Indeed, and Canva for exporting resumes.
+  const printWindow = window.open('', '_blank', 'width=850,height=1100');
+  if (!printWindow) {
+    alert('Please allow popups for this site to download PDF.');
+    return;
+  }
+
+  printWindow.document.write(`<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>${name} - Resume</title>
+  <style>
+    @page { size: A4; margin: 1.5cm 2cm; }
+    body {
+      font-family: Calibri, Arial, sans-serif;
+      margin: 0;
+      padding: 40px 50px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    table { border-collapse: collapse; width: 100%; }
+    @media print {
+      body { padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  ${resumeHTML}
+  <script>
+    // Auto-trigger print after the page fully renders
+    window.onload = function() {
+      setTimeout(function() {
+        window.print();
+      }, 400);
+    };
+  <\/script>
+</body>
+</html>`);
+  printWindow.document.close();
+}
+
+function downloadDOCX() {
+  const name = document.getElementById('b-name').value.trim() || 'Resume';
+  const resumeBody = buildResumeHTML();
+
+  const doc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="utf-8"><title>${name} - Resume</title>
+<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->
+<style>
+  @page { size: A4; margin: 2cm 2.5cm; }
+  body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; color: #000000; }
+  table { border-collapse: collapse; }
+  p { margin: 0; }
+  strong { font-weight: bold; }
+  hr { border: none; border-top: 2pt solid #000000; }
+  ul { margin: 2pt 0 4pt 12pt; padding-left: 0; }
+  li { margin: 0 0 1pt 0; padding: 0; }
+</style>
+</head>
+<body>${resumeBody}</body>
+</html>`;
+
+  const blob = new Blob(['\ufeff' + doc], { type: 'application/msword' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name.replace(/\s+/g, '_') + '_Resume.doc';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ─── Init ───────────────────────────────────────────
+
+// Bind all static fields
+document.querySelectorAll('.b-input, .b-textarea').forEach(el => {
+  el.addEventListener('input', updatePreview);
+});
+
+// Start with one of each
+addEducation();
+addExperience();
+addProject();
+</script>
+</body>
+</html>
